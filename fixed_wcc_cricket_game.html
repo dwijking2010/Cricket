@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WCC Cricket Fixed</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Teko:wght@400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{width:100vw;height:100vh;overflow:hidden;background:#07101f;color:#fff;font-family:Rajdhani,sans-serif;display:flex;align-items:center;justify-content:center}
+#app{width:100%;height:100vh;max-width:1180px;background:#0a0f1e;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;min-height:0}.screen.active{display:flex}
+button{font-family:Teko,sans-serif;cursor:pointer;border:0}
+#home,#setup,#toss,#innings-break,#result{background:linear-gradient(160deg,#0d1b3e,#0a0f1e 60%,#1a0a2e);align-items:center;justify-content:center;padding:24px}.home-bg{position:absolute;inset:0}.home-bg canvas{width:100%;height:100%}.logo-wrap{z-index:2;text-align:center;margin-bottom:35px}.logo-title{font-family:Teko,sans-serif;font-size:86px;line-height:.9;background:linear-gradient(135deg,#f9c840,#ff8c00,#ff4500);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 25px rgba(255,140,0,.45))}.logo-edition{font-family:Teko,sans-serif;font-size:24px;color:#f9c840;letter-spacing:3px}.logo-sub{font-size:14px;letter-spacing:6px;color:#8899bb}.home-btns{z-index:2;display:flex;flex-direction:column;gap:14px;width:min(420px,86%)}
+.btn-primary,.btn-secondary{border-radius:50px;padding:15px 22px;font-size:25px;letter-spacing:2px}.btn-primary{background:linear-gradient(135deg,#f9c840,#ff8c00);color:#07101f;box-shadow:0 4px 22px rgba(249,200,64,.35)}.btn-secondary{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#aabbd4}.btn-primary:active,.btn-secondary:active,.shot-btn:active,.run-btn:active{transform:scale(.97)}
+.setup-header{text-align:center;margin-bottom:8px}.setup-title,.toss-title,.ib-title,.result-title{font-family:Teko,sans-serif;font-size:42px;color:#f9c840;letter-spacing:3px}.setup-body{width:min(760px,94%);display:flex;flex-direction:column;gap:16px;overflow:auto}.setup-label{font-size:13px;font-weight:700;color:#667799;letter-spacing:2px;margin-bottom:8px}.team-select-row,.diff-row,.overs-row{display:flex;gap:10px;flex-wrap:wrap}.team-card,.diff-pill,.overs-pill{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px;cursor:pointer;text-align:center}.team-card{flex:1;min-width:115px}.diff-pill{flex:1;min-width:150px}.overs-pill{padding:10px 24px;font-family:Teko,sans-serif;font-size:20px;color:#aabbd4}.team-card.selected,.diff-pill.selected,.overs-pill.selected{border-color:#f9c840;background:rgba(249,200,64,.13)}.team-flag{font-size:30px}.team-name,.diff-name{font-family:Teko,sans-serif;font-size:20px}.diff-desc{font-size:11px;color:#667799}.setup-footer{width:min(420px,86%);display:flex;flex-direction:column;gap:12px;margin-top:16px}
+#toss,#innings-break,#result{gap:24px}.coin-wrap{width:120px;height:120px;perspective:400px}.coin{width:100%;height:100%;position:relative;transform-style:preserve-3d}.coin.flipping{animation:coinFlip 1.2s ease}@keyframes coinFlip{0%{transform:rotateY(0)}50%{transform:rotateY(900deg)}100%{transform:rotateY(1800deg)}}.coin-face,.coin-back{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:48px;backface-visibility:hidden;box-shadow:0 0 30px rgba(249,200,64,.45)}.coin-face{background:radial-gradient(circle at 35% 35%,#ffd700,#b8860b)}.coin-back{background:radial-gradient(circle at 35% 35%,#ddd,#777);transform:rotateY(180deg)}.toss-choice{display:flex;gap:14px}.toss-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:16px;padding:16px 34px;font-size:24px}.toss-result{font-family:Teko,sans-serif;font-size:28px;text-align:center}.toss-result span{color:#f9c840}.ib-score{font-family:Teko,sans-serif;font-size:76px}.ib-detail,.result-margin{color:#8899bb;text-align:center}.ib-target{font-family:Teko,sans-serif;font-size:30px;color:#4ecdc4}.ib-info{text-align:center;color:#667799}.result-trophy{font-size:78px}.result-winner{font-family:Teko,sans-serif;font-size:30px;text-align:center}.result-scores{width:min(460px,92%);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px}.result-score-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}.result-score-row:last-child{border-bottom:0}.result-val{font-family:Teko,sans-serif;font-size:23px}
+#game{background:#0a0f1e}.scoreboard{background:linear-gradient(135deg,#0d1b3e,#111827);padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.07)}.sb-top{display:flex;justify-content:space-between}.sb-innings{font-size:12px;font-weight:700;letter-spacing:2px;color:#f9c840}.sb-score{font-family:Teko,sans-serif;font-size:58px;line-height:.95}.sb-wickets{font-size:27px;color:#8899bb}.sb-overs{font-size:13px;color:#aabbd4}.sb-crr{color:#4ecdc4}.sb-rrr,.sb-target{color:#f9c840}.sb-middle{display:flex;justify-content:space-between;gap:16px;margin-top:6px}.sb-batters{display:flex;gap:18px;flex-wrap:wrap}.sb-batter{font-size:13px;color:#aabbd4}.sb-batter-name{color:#fff;font-weight:700}.sb-batter-score{font-family:Teko,sans-serif;color:#f9c840;font-size:18px}.sb-bowler-info{text-align:right;color:#8899bb}.settings-btn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#aabbd4;padding:6px 11px}.pp-badge{background:linear-gradient(135deg,#f9c840,#ff8c00);color:#07101f;padding:3px 7px;border-radius:4px;font-size:10px}
+.ball-row{display:flex;gap:6px;padding:8px 16px;background:#0d1220;align-items:center}.ball-row-label{font-size:10px;color:#667799;letter-spacing:1px}.ball-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Teko,sans-serif;font-size:15px}.b-dot{background:rgba(255,255,255,.06);color:#667799}.b-1,.b-2,.b-3{background:rgba(100,200,100,.18);color:#70d070}.b-4{background:rgba(52,152,219,.28);color:#45aaf2}.b-6{background:rgba(249,200,64,.25);color:#f9c840}.b-W{background:rgba(231,76,60,.28);color:#e74c3c}.b-wd,.b-nb{background:rgba(155,89,182,.2);color:#b983d6}
+.snickometer{height:28px;background:#0d1220}.field-wrap{flex:1;min-height:240px;position:relative;overflow:hidden}#field-canvas,#wagon-canvas{position:absolute;inset:0;width:100%;height:100%}.target-dot{position:absolute;width:20px;height:20px;border-radius:50%;background:#f9c840;border:2px solid #fff;box-shadow:0 0 18px rgba(249,200,64,.8);z-index:31;display:none;pointer-events:none}.field-label{position:absolute;z-index:32;display:none;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:5px 9px;font-size:12px;color:#fff;pointer-events:none;white-space:nowrap}.air-label{position:absolute;z-index:33;display:none;background:rgba(249,200,64,.18);border:1px solid rgba(249,200,64,.45);border-radius:999px;padding:5px 12px;font-family:Teko,sans-serif;font-size:18px;color:#f9c840;pointer-events:none}.wagon-toggle{position:absolute;top:10px;right:12px;z-index:20;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:8px;padding:6px 10px;font-size:12px;color:#aabbd4}.boundary-overlay,.wicket-overlay,.ai-batting{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:45;flex-direction:column}.boundary-overlay.show,.wicket-overlay.show,.ai-batting.show{display:flex}.boundary-num{font-family:Teko,sans-serif;font-size:128px}.boundary-text{font-family:Teko,sans-serif;font-size:34px;letter-spacing:6px}.wicket-overlay{background:rgba(0,0,0,.86);gap:12px;z-index:55}.wicket-big{font-size:80px}.wicket-text{font-family:Teko,sans-serif;font-size:56px;color:#e74c3c;letter-spacing:4px}.wicket-detail{color:#aabbd4;text-align:center}.wicket-next{background:linear-gradient(135deg,#f9c840,#ff8c00);color:#07101f;border-radius:50px;padding:14px 42px;font-size:24px}.ai-batting{background:rgba(0,0,0,.55);gap:8px}.ai-batting-text{font-family:Teko,sans-serif;font-size:30px}
+.crease-area{padding:8px 16px;background:rgba(13,18,32,.85)}.pitch-view{height:76px;position:relative;background:linear-gradient(180deg,rgba(139,90,43,.32),rgba(200,160,90,.22));border-radius:9px;overflow:hidden}.pitch-line{position:absolute;width:100%;height:1px;background:rgba(255,255,255,.16)}.crease1{top:25%}.crease2{top:75%}.ball-path{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e74c3c,#8b0000);display:none;z-index:10;box-shadow:0 0 6px rgba(231,76,60,.65);transform:translate(-50%,-50%)}.bounce-marker{position:absolute;width:18px;height:18px;border-radius:50%;background:#4ecdc4;border:2px solid #fff;box-shadow:0 0 14px rgba(78,205,196,.85);display:none;z-index:9;transform:translate(-50%,-50%)}.bounce-label{position:absolute;display:none;z-index:9;transform:translate(-50%,-120%);background:rgba(0,0,0,.68);border:1px solid rgba(78,205,196,.4);border-radius:8px;padding:3px 7px;font-size:11px;color:#4ecdc4;white-space:nowrap}.batter-icon,.bowler-icon{position:absolute;font-size:24px;left:50%;transform:translateX(-50%)}.batter-icon{bottom:4px}.bowler-icon{top:4px}
+.commentary{background:#0d1220;padding:9px 16px;min-height:38px;border-top:1px solid rgba(255,255,255,.05)}.commentary-text{font-size:14px;color:#aabbd4}.highlight{color:#f9c840;font-weight:700}.stats-strip{display:flex;justify-content:space-around;background:rgba(13,18,32,.95);padding:6px 0}.stat-item{text-align:center}.stat-val{font-family:Teko,sans-serif;font-size:19px}.stat-lbl{font-size:9px;color:#667799;letter-spacing:1px}.timing-section{background:rgba(13,18,32,.96);padding:12px 16px}.timing-label{display:flex;justify-content:space-between;font-size:11px;color:#667799;letter-spacing:2px;margin-bottom:8px}.timing-bar-wrap{height:12px;background:rgba(255,255,255,.06);border-radius:8px;position:relative;overflow:hidden}.timing-bar-bg{position:absolute;inset:0;background:linear-gradient(90deg,rgba(231,76,60,.3),rgba(249,200,64,.3) 30%,rgba(78,205,196,.5) 50%,rgba(249,200,64,.3) 70%,rgba(231,76,60,.3))}.timing-zone{position:absolute;top:0;bottom:0;background:rgba(78,205,196,.33);border-radius:8px}.timing-indicator{position:absolute;top:0;bottom:0;width:4px;background:#fff;border-radius:2px;box-shadow:0 0 8px #fff}
+.action-row,.run-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 16px 16px;flex-shrink:0}.run-controls{display:none;background:#0d1220}.run-controls.show{display:grid}.shot-btn,.run-btn{border-radius:12px;padding:11px 5px;font-size:18px;letter-spacing:1px;min-height:44px;line-height:1.05}.shot-btn{background:linear-gradient(135deg,rgba(249,200,64,.15),rgba(255,140,0,.1));border:1px solid rgba(249,200,64,.3);color:#f9c840}.shot-btn.disabled{opacity:.35;pointer-events:none}.shot-btn.locked{background:rgba(78,205,196,.18);border-color:#4ecdc4;color:#4ecdc4}.shot-btn.defend{border-color:rgba(52,152,219,.35);color:#45aaf2}.shot-btn.big{border-color:rgba(231,76,60,.35);color:#e74c3c}.bowl-option{background:linear-gradient(135deg,rgba(52,152,219,.16),rgba(52,152,219,.05));border-color:rgba(52,152,219,.35);color:#7fc8ff}.bowl-step-title{grid-column:1/-1;font-size:12px;color:#8899bb;letter-spacing:2px;text-align:center}.run-btn{background:rgba(78,205,196,.15);border:1px solid rgba(78,205,196,.35);color:#4ecdc4}.run-btn.stop{background:rgba(231,76,60,.15);border-color:rgba(231,76,60,.35);color:#e74c3c}
+.scorecard-panel{position:absolute;inset:0;background:#0a0f1e;z-index:60;display:none;overflow:auto}.scorecard-panel.show{display:flex;flex-direction:column}.sc-header{background:#0d1b3e;padding:16px;display:flex;justify-content:space-between}.sc-title{font-family:Teko,sans-serif;color:#f9c840;font-size:25px}.sc-close{font-size:24px;color:#aabbd4;cursor:pointer}.sc-section{padding:12px 16px 4px;font-family:Teko,sans-serif;color:#f9c840;font-size:20px}.sc-table{width:100%;border-collapse:collapse;font-size:13px}.sc-table th,.sc-table td{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.05);text-align:left}.sc-table th{color:#667799;background:rgba(255,255,255,.04)}.out{color:#e74c3c}.toast{position:absolute;top:20%;left:50%;transform:translateX(-50%);z-index:70;opacity:0;transition:.25s;background:rgba(249,200,64,.15);border:1px solid rgba(249,200,64,.3);border-radius:12px;padding:10px 18px;font-family:Teko,sans-serif;font-size:19px;color:#f9c840}.toast.show{opacity:1}
+@media(max-width:700px){#app{max-width:430px}.action-row,.run-controls{grid-template-columns:repeat(4,1fr);gap:7px;padding:9px}.shot-btn,.run-btn{font-size:15px;min-height:42px}.field-wrap{min-height:230px}.sb-score{font-size:46px}}
+
+/* Phone landscape support */
+@media(max-height:520px) and (orientation:landscape){
+  body{align-items:flex-start;justify-content:flex-start}
+  #app{width:100vw;height:100dvh;max-width:none;overflow:hidden}
+  #home.active,#setup.active,#toss.active,#innings-break.active,#result.active{display:flex!important;overflow-y:auto;overflow-x:hidden;height:100dvh;min-height:100dvh}
+  #game.active{display:flex!important;height:100dvh;overflow-y:auto}
+  #home,#setup,#toss,#innings-break,#result{position:absolute;inset:0;background:linear-gradient(160deg,#0d1b3e,#0a0f1e 60%,#1a0a2e);z-index:5}
+  #game{z-index:1}
+  #home.active,#setup.active,#toss.active,#innings-break.active,#result.active{z-index:20}
+  #home{justify-content:center!important;align-items:center!important}
+  #setup{justify-content:flex-start!important;align-items:center!important}
+  #toss,#innings-break,#result{justify-content:flex-start!important;align-items:center!important}
+  .home-bg{display:block}
+  .home-btns{position:relative;z-index:30}
+  #home,#setup,#toss,#innings-break,#result{overflow-y:auto;justify-content:flex-start;padding:10px 14px;gap:10px}
+  .logo-wrap{margin:4px 0 8px}.logo-title{font-size:48px}.logo-edition{font-size:16px}.logo-sub{font-size:10px;letter-spacing:3px}
+  .home-btns{width:100%;max-width:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .btn-primary,.btn-secondary{font-size:18px;padding:9px 10px;border-radius:14px;min-height:40px}
+  .setup-header{margin:0}.setup-title,.toss-title,.ib-title,.result-title{font-size:28px}
+  .setup-body{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible}
+  .setup-label{font-size:10px;margin-bottom:4px}
+  .team-select-row,.diff-row,.overs-row{gap:6px}
+  .team-card,.diff-pill,.overs-pill{padding:6px;border-radius:10px;min-width:70px}
+  .team-flag{font-size:18px}.team-name,.diff-name{font-size:14px}.diff-desc{font-size:9px}.overs-pill{font-size:15px;padding:6px 14px}
+  .setup-footer{width:100%;max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .coin-wrap{width:72px;height:72px}.coin-face,.coin-back{font-size:30px}
+  .toss-choice{gap:8px}.toss-btn{font-size:17px;padding:8px 18px;border-radius:12px}.toss-result{font-size:18px}
+  .ib-score{font-size:42px}.ib-target{font-size:20px}.ib-detail,.ib-info,.result-margin{font-size:12px}
+  .result-trophy{font-size:42px}.result-winner{font-size:20px}.result-scores{width:100%;padding:10px}.result-score-row{padding:5px 0}.result-val{font-size:17px}
+  #app{max-width:none;width:100vw;height:100vh}
+  #game{overflow-y:auto;display:flex}
+  .scoreboard{padding:6px 10px;flex-shrink:0}
+  .sb-score{font-size:34px}
+  .sb-wickets{font-size:18px}
+  .sb-innings,.sb-overs,.sb-target,#sb-match-label{font-size:10px}
+  .sb-middle{margin-top:2px;gap:8px}
+  .sb-batters{gap:10px}
+  .sb-batter{font-size:11px}
+  .sb-batter-score{font-size:15px}
+  .ball-row{padding:4px 10px;flex-shrink:0}
+  .ball-circle{width:22px;height:22px;font-size:12px}
+  .snickometer{height:18px;flex-shrink:0}
+  .field-wrap{min-height:165px;flex:1 0 165px}
+  .crease-area{padding:4px 10px;flex-shrink:0}
+  .pitch-view{height:62px}
+  .commentary{padding:5px 10px;min-height:26px;flex-shrink:0}
+  .commentary-text{font-size:12px}
+  .stats-strip{padding:3px 0;flex-shrink:0}
+  .stat-val{font-size:15px}.stat-lbl{font-size:8px}
+  .timing-section{padding:6px 10px;flex-shrink:0}
+  .timing-label{font-size:9px;margin-bottom:4px}
+  .timing-bar-wrap{height:10px}
+  .action-row,.run-controls{grid-template-columns:repeat(8,1fr);gap:6px;padding:6px 8px;flex-shrink:0}
+  .shot-btn,.run-btn{font-size:14px;min-height:38px;padding:7px 3px;border-radius:9px;white-space:normal}
+  .bowl-step-title{grid-column:1/-1;font-size:10px;padding-bottom:1px}
+  .wagon-toggle{font-size:10px;padding:4px 7px;top:6px;right:8px}
+  .wicket-big{font-size:48px}.wicket-text{font-size:36px}.wicket-next{font-size:18px;padding:9px 26px}
+  .boundary-num{font-size:74px}.boundary-text{font-size:22px}
+  .target-dot{width:16px;height:16px}.field-label{font-size:10px;padding:3px 7px}.air-label{font-size:14px;padding:3px 9px}.ball-path{width:13px;height:13px}.bounce-marker{width:15px;height:15px}.bounce-label{font-size:9px;padding:2px 5px}
+}
+
+/* Very short landscape screens */
+@media(max-height:390px) and (orientation:landscape){
+  .field-wrap{min-height:125px;flex-basis:125px}
+  .pitch-view{height:54px}
+  .stats-strip{display:none}
+  .snickometer{display:none}
+  .sb-middle{display:none}
+  .action-row,.run-controls{grid-template-columns:repeat(8,1fr);gap:4px;padding:4px 6px}
+  .shot-btn,.run-btn{font-size:12px;min-height:32px;padding:4px 2px}
+  .commentary-text{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="home" class="screen active"><div class="home-bg"><canvas id="stars-canvas"></canvas></div><div class="logo-wrap"><div class="logo-title">WCC</div><div class="logo-edition">CRICKET 3</div><div class="logo-sub">WORLD CHAMPIONSHIP</div></div><div class="home-btns"><button class="btn-primary" onclick="showSetup()">▶ PLAY NOW</button><button class="btn-secondary" onclick="showScorecard()">📊 SCORECARD</button><button class="btn-secondary" onclick="showSettings()">⚙️ SETTINGS</button></div></div>
+
+  <div id="setup" class="screen"><div class="setup-header"><div class="setup-title">MATCH SETUP</div></div><div class="setup-body">
+    <div><div class="setup-label">Your Team</div><div class="team-select-row" id="team-row"><div class="team-card selected" onclick="selectTeam(this,'India')"><div class="team-flag">🇮🇳</div><div class="team-name">India</div></div><div class="team-card" onclick="selectTeam(this,'Australia')"><div class="team-flag">🇦🇺</div><div class="team-name">Australia</div></div><div class="team-card" onclick="selectTeam(this,'England')"><div class="team-flag">🏴</div><div class="team-name">England</div></div><div class="team-card" onclick="selectTeam(this,'Pakistan')"><div class="team-flag">🇵🇰</div><div class="team-name">Pakistan</div></div><div class="team-card" onclick="selectTeam(this,'SA')"><div class="team-flag">🇿🇦</div><div class="team-name">S Africa</div></div><div class="team-card" onclick="selectTeam(this,'NZ')"><div class="team-flag">🇳🇿</div><div class="team-name">New Zealand</div></div></div></div>
+    <div><div class="setup-label">Opponent</div><div class="team-select-row" id="opp-row"><div class="team-card" onclick="selectOpp(this,'India')"><div class="team-flag">🇮🇳</div><div class="team-name">India</div></div><div class="team-card selected" onclick="selectOpp(this,'Australia')"><div class="team-flag">🇦🇺</div><div class="team-name">Australia</div></div><div class="team-card" onclick="selectOpp(this,'England')"><div class="team-flag">🏴</div><div class="team-name">England</div></div><div class="team-card" onclick="selectOpp(this,'Pakistan')"><div class="team-flag">🇵🇰</div><div class="team-name">Pakistan</div></div><div class="team-card" onclick="selectOpp(this,'SA')"><div class="team-flag">🇿🇦</div><div class="team-name">S Africa</div></div><div class="team-card" onclick="selectOpp(this,'NZ')"><div class="team-flag">🇳🇿</div><div class="team-name">New Zealand</div></div></div></div>
+    <div><div class="setup-label">Overs</div><div class="overs-row"><div class="overs-pill" onclick="selectOvers(this,5)">5</div><div class="overs-pill selected" onclick="selectOvers(this,10)">10</div><div class="overs-pill" onclick="selectOvers(this,20)">20</div><div class="overs-pill" onclick="selectOvers(this,50)">50</div></div></div>
+    <div><div class="setup-label">Difficulty</div><div class="diff-row"><div class="diff-pill" onclick="selectDiff(this,'easy')"><div class="diff-name">Easy</div><div class="diff-desc">Beginner</div></div><div class="diff-pill selected" onclick="selectDiff(this,'medium')"><div class="diff-name">Medium</div><div class="diff-desc">Balanced</div></div><div class="diff-pill" onclick="selectDiff(this,'hard')"><div class="diff-name">Hard</div><div class="diff-desc">Pro</div></div></div></div>
+  </div><div class="setup-footer"><button class="btn-primary" onclick="startToss()">TOSS →</button><button class="btn-secondary" onclick="showScreen('home')">BACK</button></div></div>
+
+  <div id="toss" class="screen"><div class="toss-title">COIN TOSS</div><div class="coin-wrap" onclick="flipCoin()"><div class="coin" id="coin"><div class="coin-face">🏏</div><div class="coin-back">🏆</div></div></div><div style="color:#667799">Choose Heads or Tails</div><div class="toss-choice"><button class="toss-btn" onclick="chooseToss('heads')">🏏 HEADS</button><button class="toss-btn" onclick="chooseToss('tails')">🏆 TAILS</button></div><div class="toss-result" id="toss-result" style="display:none"></div><button class="btn-primary" id="toss-proceed" style="display:none;width:min(420px,90%)" onclick="proceedFromToss()">BEGIN MATCH →</button><button class="btn-secondary" style="width:min(420px,90%)" onclick="showSetup()">BACK</button></div>
+
+  <div id="innings-break" class="screen"><div class="ib-title">INNINGS BREAK</div><div id="ib-score" class="ib-score">0/0</div><div id="ib-detail" class="ib-detail">Team • 0 overs</div><div id="ib-target" class="ib-target"></div><div id="ib-info" class="ib-info"></div><button class="btn-primary" style="width:min(360px,90%)" onclick="startSecondInnings()">2ND INNINGS →</button></div>
+
+  <div id="game" class="screen">
+    <div class="scoreboard"><div class="sb-top"><div><div class="sb-innings" id="sb-innings">1ST INNINGS</div><div class="sb-score"><span id="sb-runs">0</span><span class="sb-wickets">/<span id="sb-wkts">0</span></span></div><div class="sb-overs"><span id="sb-overs">0.0</span> ov &nbsp; <span class="sb-crr" id="sb-crr">CRR: 0.00</span> &nbsp; <span class="sb-rrr" id="sb-rrr"></span></div></div><div style="text-align:right"><div id="sb-target-label" class="sb-target" style="display:none"></div><div id="sb-match-label" style="font-size:12px;color:#8899bb;margin-bottom:4px"></div><button class="settings-btn" onclick="toggleScorecard()">📋</button></div></div><div class="sb-middle"><div class="sb-batters"><div class="sb-batter"><span class="sb-batter-name" id="b1-name">Batter</span> <span class="sb-batter-score" id="b1-score">0</span><span id="b1-balls">(0)</span> <span style="color:#f9c840">*</span></div><div class="sb-batter"><span class="sb-batter-name" id="b2-name">Batter 2</span> <span class="sb-batter-score" id="b2-score">0</span><span id="b2-balls">(0)</span></div></div><div class="sb-bowler-info"><div id="bowler-name" class="sb-bowler-name">Bowler</div><div id="bowler-stats">0-0 (0.0)</div></div></div></div>
+    <div class="ball-row"><span class="ball-row-label">THIS OVER</span><div id="ball-history" style="display:flex;gap:5px;overflow:hidden"></div></div>
+    <div class="snickometer"><canvas id="snick-canvas"></canvas></div>
+    <div class="field-wrap"><canvas id="field-canvas"></canvas><div id="target-dot" class="target-dot"></div><div id="field-label" class="field-label"></div><div id="air-label" class="air-label">IN THE AIR!</div><canvas id="wagon-canvas" style="opacity:.75;pointer-events:none;display:none"></canvas><button class="wagon-toggle" onclick="toggleWagon()">🎯 WAGON</button><div class="boundary-overlay" id="boundary-overlay"><div class="boundary-num" id="boundary-num">4</div><div class="boundary-text" id="boundary-text">BOUNDARY!</div></div><div class="wicket-overlay" id="wicket-overlay" onclick="nextBatter()"><div class="wicket-big">🏏</div><div class="wicket-text">OUT!</div><div class="wicket-detail" id="wicket-detail">Bowled!</div><button class="wicket-next" onclick="event.stopPropagation();nextBatter()">NEXT BATTER →</button><div style="font-size:12px;color:#8899bb">Tap anywhere to continue</div></div><div class="ai-batting" id="ai-batting"><div class="ai-batting-text">🤖 AI BATTING</div><div class="ai-batting-sub">Opponent is batting...</div></div></div>
+    <div class="crease-area"><div class="pitch-view"><div class="pitch-line crease1"></div><div class="pitch-line crease2"></div><div class="bowler-icon">🧑</div><div id="bounce-marker" class="bounce-marker"></div><div id="bounce-label" class="bounce-label">BOUNCE</div><div id="ball-path" class="ball-path"></div><div class="batter-icon">🏏</div></div></div>
+    <div class="commentary"><div class="commentary-text" id="commentary">Welcome! Tap BOWL first.</div></div>
+    <div class="stats-strip"><div class="stat-item"><div class="stat-val" id="stat-fours">0</div><div class="stat-lbl">FOURS</div></div><div class="stat-item"><div class="stat-val" id="stat-sixes">0</div><div class="stat-lbl">SIXES</div></div><div class="stat-item"><div class="stat-val" id="stat-dots">0</div><div class="stat-lbl">DOTS</div></div><div class="stat-item"><div class="stat-val" id="stat-sr">0.0</div><div class="stat-lbl">S/R</div></div><div class="stat-item"><div class="stat-val" id="stat-pp">0</div><div class="stat-lbl">OVERS</div></div></div>
+    <div class="timing-section"><div class="timing-label"><span>SHOT TIMING</span><span id="timing-label-right">TAP BOWL</span></div><div class="timing-bar-wrap"><div class="timing-bar-bg"></div><div class="timing-zone" id="timing-zone" style="left:40%;width:20%"></div><div class="timing-indicator" id="timing-ind" style="left:0%"></div></div></div>
+    <div class="action-row" id="batting-controls"><button class="shot-btn" id="bowl-btn" onclick="showBowlerBall()">🎳 BOWL</button><button class="shot-btn defend shot-choice disabled" onclick="chooseShot('defend',event)">🛡️ DEFEND</button><button class="shot-btn shot-choice disabled" onclick="chooseShot('cover',event)">↗️ COVER</button><button class="shot-btn shot-choice disabled" onclick="chooseShot('straight',event)">⬆️ STRAIGHT</button><button class="shot-btn shot-choice disabled" onclick="chooseShot('leg',event)">↖️ LEG</button><button class="shot-btn shot-choice disabled" onclick="chooseShot('cut',event)">➡️ CUT</button><button class="shot-btn shot-choice disabled" onclick="chooseShot('pull',event)">⬅️ PULL</button><button class="shot-btn big shot-choice disabled" onclick="chooseShot('loft',event)">💥 LOFT</button></div>
+    <div class="action-row" id="bowling-controls" style="display:none"><div class="bowl-step-title" id="bowl-step-title">CHOOSE LENGTH</div><button class="shot-btn bowl-option bowl-length" onclick="selectBowlLength('yorker',event)">🎯 YORKER</button><button class="shot-btn bowl-option bowl-length" onclick="selectBowlLength('full',event)">🏏 FULL</button><button class="shot-btn bowl-option bowl-length" onclick="selectBowlLength('good length',event)">📍 GOOD</button><button class="shot-btn bowl-option bowl-length" onclick="selectBowlLength('short',event)">⬆️ SHORT</button><button class="shot-btn bowl-option bowl-length" onclick="selectBowlLength('bouncer',event)">💥 BOUNCER</button><button class="shot-btn bowl-option bowl-length" onclick="selectBowlLength('slower ball',event)">🐢 SLOWER</button><button class="shot-btn bowl-option bowl-line disabled" onclick="selectBowlLine('off side',event)">↗️ OFF</button><button class="shot-btn bowl-option bowl-line disabled" onclick="selectBowlLine('middle stump',event)">⬆️ MIDDLE</button><button class="shot-btn bowl-option bowl-line disabled" onclick="selectBowlLine('leg side',event)">↖️ LEG</button><button class="shot-btn bowl-option bowl-line disabled" onclick="selectBowlLine('wide outside off',event)">➡️ WIDE</button><button class="shot-btn bowl-option bowl-target disabled" onclick="selectBowlTarget('cover',event)">🎯 COVER</button><button class="shot-btn bowl-option bowl-target disabled" onclick="selectBowlTarget('straight',event)">🎯 STRAIGHT</button><button class="shot-btn bowl-option bowl-target disabled" onclick="selectBowlTarget('leg',event)">🎯 LEG</button><button class="shot-btn bowl-option bowl-target disabled" onclick="selectBowlTarget('deep',event)">🎯 DEEP</button></div>
+    <div class="run-controls" id="run-controls"><button class="run-btn" id="run1" onclick="takeRun(1)">RUN 1</button><button class="run-btn" id="run2" onclick="takeRun(2)">RUN 2</button><button class="run-btn" id="run3" onclick="takeRun(3)">RUN 3</button><button class="run-btn stop" onclick="takeRun(0)">NO RUN</button></div>
+    <div class="toast" id="toast"></div><div class="scorecard-panel" id="scorecard-panel"><div class="sc-header"><div class="sc-title">📋 SCORECARD</div><div class="sc-close" onclick="toggleScorecard()">✕</div></div><div id="sc-content"></div></div>
+  </div>
+
+  <div id="result" class="screen"><div id="result-trophy" class="result-trophy">🏆</div><div id="result-title" class="result-title">MATCH OVER!</div><div id="result-winner" class="result-winner"></div><div id="result-margin" class="result-margin"></div><div id="result-scores" class="result-scores"></div><button class="btn-primary" style="width:min(360px,90%)" onclick="showScreen('home')">PLAY AGAIN</button><button class="btn-secondary" style="width:min(360px,90%)" onclick="showScreen('home')">HOME</button></div>
+</div>
+
+<script>
+'use strict';
+const TEAMS={
+ India:{flag:'🇮🇳',batters:['V.Kohli','R.Sharma','S.Gill','K.Rahul','H.Pandya','R.Jadeja','S.Iyer','D.Karthik','J.Bumrah','M.Shami','B.Kumar'],bowlers:['J.Bumrah','M.Shami','B.Kumar','R.Jadeja','K.Yadav']},
+ Australia:{flag:'🇦🇺',batters:['D.Warner','U.Khawaja','S.Smith','M.Labuschagne','T.Head','G.Maxwell','M.Stoinis','A.Carey','P.Cummins','M.Starc','J.Hazlewood'],bowlers:['P.Cummins','M.Starc','J.Hazlewood','A.Zampa','G.Maxwell']},
+ England:{flag:'🏴',batters:['Z.Crawley','B.Duckett','O.Pope','J.Root','H.Brook','B.Stokes','J.Bairstow','M.Wood','J.Anderson','S.Broad','M.Leach'],bowlers:['J.Anderson','S.Broad','M.Wood','M.Leach','B.Stokes']},
+ Pakistan:{flag:'🇵🇰',batters:['B.Azam','M.Rizwan','F.Zaman','S.Masood','I.Butt','A.Shafique','S.Khan','H.Ali','N.Shah','H.Rauf','S.Afridi'],bowlers:['N.Shah','H.Rauf','S.Afridi','S.Khan','I.Wasim']},
+ SA:{flag:'🇿🇦',batters:['Q.de Kock','A.Markram','R.Hendricks','D.Miller','H.Klaasen','M.Jansen','K.Maharaj','G.Coetzee','L.Ngidi','A.Nortje','T.Shamsi'],bowlers:['K.Rabada','A.Nortje','L.Ngidi','K.Maharaj','T.Shamsi']},
+ NZ:{flag:'🇳🇿',batters:['D.Conway','W.Young','K.Williamson','D.Mitchell','T.Latham','G.Phillips','M.Bracewell','I.Sodhi','T.Southee','M.Henry','T.Boult'],bowlers:['T.Southee','T.Boult','M.Henry','I.Sodhi','M.Bracewell']}
+};
+const COMMENTS={dot:['No run.','Defended safely.','Straight to the fielder.'],1:['Single taken.','Quick run.','Pushed into the gap.'],2:['Good running, two.','Two runs taken.'],3:['Excellent running, three.'],4:['FOUR! Great placement.','FOUR! Through the gap.'],6:['SIX! Huge hit.','SIX! Into the crowd.'],W:['OUT! Clean bowled.','OUT! Caught.','OUT! Big wicket.'],wd:['Wide ball.'],nb:['No ball.']};
+let G={playerTeam:'India',oppTeam:'Australia',overs:10,difficulty:'medium',playerBatsFirst:true,innings:1,target:0,inn1:null,inn2:null,cur:null,playerBatting:true,battingTeam:'India',bowlingTeam:'Australia',gameState:'idle',timingActive:false,timingVal:0,timingDir:1,timingSpeed:2,snickData:[]};
+let fieldCanvas,fieldCtx,wagonCanvas,wagonCtx,snickCanvas,snickCtx,timingAnim,showWagon=false,fielders=[];
+function $(id){return document.getElementById(id)}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+function showSetup(){
+  G.gameState='menu';
+  showScreen('setup');
+  const setup=document.getElementById('setup');
+  if(setup) setup.scrollTop=0;
+}
+function showToast(msg){const t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function showScorecard(){if(!$('game').classList.contains('active'))showToast('Start a match first!');else toggleScorecard()}
+function showSettings(){showToast('Settings coming soon!')}
+function initStars(){const c=$('stars-canvas');if(!c)return;c.width=c.offsetWidth;c.height=c.offsetHeight;const ctx=c.getContext('2d');const stars=Array.from({length:160},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.4+.3,a:Math.random()}));function draw(){ctx.clearRect(0,0,c.width,c.height);stars.forEach(s=>{s.a=(s.a+.008)%1;ctx.globalAlpha=Math.sin(s.a*Math.PI)*.8;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});requestAnimationFrame(draw)}draw()}
+function selectTeam(el,team){document.querySelectorAll('#team-row .team-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');G.playerTeam=team}
+function selectOpp(el,team){document.querySelectorAll('#opp-row .team-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');G.oppTeam=team}
+function selectOvers(el,n){document.querySelectorAll('.overs-pill').forEach(p=>p.classList.remove('selected'));el.classList.add('selected');G.overs=n}
+function selectDiff(el,d){document.querySelectorAll('.diff-pill').forEach(p=>p.classList.remove('selected'));el.classList.add('selected');G.difficulty=d}
+let tossDone=false;
+function startToss(){if(G.playerTeam===G.oppTeam){showToast('Choose different teams!');return}tossDone=false;$('toss-result').style.display='none';$('toss-proceed').style.display='none';showScreen('toss')}
+function flipCoin(){const coin=$('coin');coin.classList.remove('flipping');void coin.offsetWidth;coin.classList.add('flipping')}
+function chooseToss(choice){if(tossDone)return;tossDone=true;flipCoin();setTimeout(()=>{const result=Math.random()<.5?'heads':'tails';const won=choice===result;G.playerBatsFirst=won;const el=$('toss-result');el.style.display='block';el.innerHTML=won?`<span>${TEAMS[G.playerTeam].flag} ${G.playerTeam}</span> wins and bats first!`:`<span>${TEAMS[G.oppTeam].flag} ${G.oppTeam}</span> wins and bats first!`;$('toss-proceed').style.display='block'},1200)}
+function proceedFromToss(){initMatch()}
+function blankInn(){return{runs:0,wickets:0,balls:0,fours:0,sixes:0,dots:0,batScore:{},bowlStats:{}}}
+function resetCur(){return{runs:0,wickets:0,balls:0,fours:0,sixes:0,dots:0,b1Idx:0,b1Runs:0,b1Balls:0,b2Idx:1,b2Runs:0,b2Balls:0,nextIdx:2,bowlerIdx:0,history:[],wagonLines:[],batScore:{},bowlStats:{},currentBall:null,selectedShot:null,pendingRun:null,bowlPick:{length:null,line:null,target:null}}}
+function initMatch(){G.innings=1;G.inn1=blankInn();G.inn2=blankInn();G.target=0;if(G.playerBatsFirst){G.playerBatting=true;startInnings(G.playerTeam,G.oppTeam)}else{G.playerBatting=false;startInnings(G.oppTeam,G.playerTeam)}}
+function startInnings(batting,bowling){G.cur=resetCur();G.battingTeam=batting;G.bowlingTeam=bowling;G.gameState='idle';showScreen('game');setTimeout(()=>{initCanvases();updateUI();drawField();$('ball-history').innerHTML='';resetBallControls();updateControlMode()},80)}
+function updateControlMode(){const bat=$('batting-controls'),bowl=$('bowling-controls');bat.style.display=G.playerBatting?'grid':'none';bowl.style.display=G.playerBatting?'none':'grid';setCommentary(G.playerBatting?'Tap BOWL to see the delivery.':'You are bowling. Choose length, line, then target.')}
+function initCanvases(){fieldCanvas=$('field-canvas');const wrap=fieldCanvas.parentElement;fieldCanvas.width=wrap.clientWidth;fieldCanvas.height=wrap.clientHeight;fieldCtx=fieldCanvas.getContext('2d');wagonCanvas=$('wagon-canvas');wagonCanvas.width=fieldCanvas.width;wagonCanvas.height=fieldCanvas.height;wagonCtx=wagonCanvas.getContext('2d');snickCanvas=$('snick-canvas');snickCanvas.width=snickCanvas.clientWidth||600;snickCanvas.height=28;snickCtx=snickCanvas.getContext('2d');G.snickData=Array(snickCanvas.width).fill(0);fielders=[];drawSnick()}
+function setupFielders(){const W=fieldCanvas.width,H=fieldCanvas.height;fielders=[0,30,60,90,120,150,205,245,300,330].map((a,i)=>{const rad=(a-90)*Math.PI/180,r=.36+(i%3)*.04;return{x:W/2+Math.cos(rad)*W*r*.9,y:H/2+Math.sin(rad)*H*r}})}
+function drawField(){if(!fieldCtx)return;const W=fieldCanvas.width,H=fieldCanvas.height;fieldCtx.clearRect(0,0,W,H);const g=fieldCtx.createRadialGradient(W/2,H/2,40,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'#2d5a27');g.addColorStop(.55,'#1e3d18');g.addColorStop(1,'#132b10');fieldCtx.fillStyle=g;fieldCtx.fillRect(0,0,W,H);for(let i=0;i<14;i++){fieldCtx.fillStyle=i%2?'rgba(255,255,255,.04)':'rgba(0,0,0,.08)';fieldCtx.fillRect(i*W/14,0,W/14,H)}fieldCtx.strokeStyle='rgba(255,255,255,.28)';fieldCtx.lineWidth=2;fieldCtx.setLineDash([9,7]);fieldCtx.beginPath();fieldCtx.ellipse(W/2,H/2,W/2-16,H/2-16,0,0,Math.PI*2);fieldCtx.stroke();fieldCtx.setLineDash([4,8]);fieldCtx.strokeStyle='rgba(255,255,255,.12)';fieldCtx.beginPath();fieldCtx.ellipse(W/2,H/2,W*.31,H*.35,0,0,Math.PI*2);fieldCtx.stroke();fieldCtx.setLineDash([]);fieldCtx.fillStyle='#c8a45a';fieldCtx.fillRect(W/2-22,H/2-64,44,128);fieldCtx.strokeStyle='rgba(255,255,255,.8)';[H/2-32,H/2+32].forEach(y=>{fieldCtx.beginPath();fieldCtx.moveTo(W/2-28,y);fieldCtx.lineTo(W/2+28,y);fieldCtx.stroke()});if(!fielders.length)setupFielders();fieldCtx.font='17px Arial';fieldCtx.textAlign='center';fieldCtx.textBaseline='middle';fielders.forEach(f=>fieldCtx.fillText('🧍',f.x,f.y));if(showWagon)drawWagonWheel()}
+function toggleWagon(){showWagon=!showWagon;$('wagon-canvas').style.display=showWagon?'block':'none';if(showWagon)drawWagonWheel()}
+function drawWagonWheel(){wagonCtx.clearRect(0,0,wagonCanvas.width,wagonCanvas.height);const cx=wagonCanvas.width/2,cy=wagonCanvas.height/2;G.cur.wagonLines.forEach(l=>{wagonCtx.beginPath();wagonCtx.moveTo(cx,cy);wagonCtx.lineTo(l.x,l.y);wagonCtx.strokeStyle=l.color;wagonCtx.lineWidth=2;wagonCtx.stroke();wagonCtx.beginPath();wagonCtx.arc(l.x,l.y,4,0,Math.PI*2);wagonCtx.fillStyle=l.color;wagonCtx.fill()})}
+function drawSnick(){if(!snickCtx)return;const W=snickCanvas.width,H=snickCanvas.height;snickCtx.clearRect(0,0,W,H);snickCtx.fillStyle='#070d1a';snickCtx.fillRect(0,0,W,H);snickCtx.strokeStyle='rgba(249,200,64,.65)';snickCtx.beginPath();G.snickData.forEach((v,i)=>{const y=H/2-v*(H/2-2);i?snickCtx.lineTo(i,y):snickCtx.moveTo(i,y)});snickCtx.stroke()}
+function animateSnick(type){const W=snickCanvas?snickCanvas.width:300,peak=type==='edge'?.9:type==='bat'?.5:.12;let f=0;const spikes=Array.from({length:W},(_,i)=>(Math.random()-.5)*2*peak*Math.exp(-Math.pow(i-W*.5,2)/(2*Math.pow(W*.1,2))));function step(){G.snickData.shift();G.snickData.push(spikes[f]||0);drawSnick();if(++f<spikes.length)requestAnimationFrame(step)}step()}
+function pitchBouncePoint(length='good length',line='middle stump'){
+  const lineX={
+    'wide outside off':30,
+    'off side':42,
+    'middle stump':50,
+    'leg side':62
+  }[line]??50;
+  const lengthY={
+    yorker:72,
+    full:62,
+    'good length':48,
+    short:34,
+    bouncer:25,
+    'slower ball':52
+  }[length]??48;
+  return{x:lineX,y:lengthY};
+}
+function showPitchBounce(length,line,owner='BOUNCE'){
+  const marker=$('bounce-marker'),label=$('bounce-label');
+  if(!marker||!label)return;
+  const p=pitchBouncePoint(length,line);
+  marker.style.left=p.x+'%';
+  marker.style.top=p.y+'%';
+  marker.style.display='block';
+  label.style.left=p.x+'%';
+  label.style.top=p.y+'%';
+  label.textContent=owner;
+  label.style.display='block';
+}
+function hidePitchBounce(){
+  const marker=$('bounce-marker'),label=$('bounce-label');
+  if(marker)marker.style.display='none';
+  if(label)label.style.display='none';
+}
+function chooseBowlingPlan(){
+  const lengths=['yorker','full','good length','short','bouncer','slower ball'],lines=['off side','middle stump','leg side','wide outside off'];
+  G.cur.currentBall={length:lengths[Math.floor(Math.random()*lengths.length)],line:lines[Math.floor(Math.random()*lines.length)],target:'pitch'};
+  showPitchBounce(G.cur.currentBall.length,G.cur.currentBall.line,'AI BOUNCE');
+}
+function setShotButtons(on){document.querySelectorAll('.shot-choice').forEach(b=>{b.classList.toggle('disabled',!on);b.classList.remove('locked')})}
+function showBowlerBall(){if(!G.playerBatting||G.gameState!=='idle')return;chooseBowlingPlan();G.gameState='chooseShot';G.cur.selectedShot=null;setShotButtons(true);$('bowl-btn').classList.add('disabled');$('timing-label-right').textContent='CHOOSE SHOT';const b=G.cur.currentBall;setCommentary(`Bowler bowls <span class="highlight">${b.length.toUpperCase()}</span> on <span class="highlight">${b.line.toUpperCase()}</span>. Bounce point is shown on the pitch. Choose shot.`)}
+function chooseShot(shot,e){if(G.gameState==='timing'){if(G.cur.selectedShot===shot)executeBall(stopTiming(),shot);return}if(G.gameState!=='chooseShot')return;G.cur.selectedShot=shot;document.querySelectorAll('.shot-choice').forEach(b=>{b.classList.add('disabled');b.classList.remove('locked')});if(e&&e.currentTarget){e.currentTarget.classList.remove('disabled');e.currentTarget.classList.add('locked')}setCommentary(`Shot locked: <span class="highlight">${shot.toUpperCase()}</span>. Tap same shot again to time it.`);startTiming(shot)}
+function startTiming(shot){G.timingActive=true;G.timingVal=0;G.timingDir=1;G.timingSpeed={easy:1.15,medium:1.8,hard:2.75}[G.difficulty];const left=30+Math.random()*30,width=G.difficulty==='easy'?28:G.difficulty==='hard'?16:22;G.timingZoneL=left;G.timingZoneR=left+width;$('timing-zone').style.left=left+'%';$('timing-zone').style.width=width+'%';$('timing-label-right').textContent='TAP TO TIME!';G.gameState='timing';animateTiming()}
+function animateTiming(){if(!G.timingActive)return;G.timingVal+=G.timingDir*G.timingSpeed;if(G.timingVal>=100){G.timingVal=100;G.timingDir=-1}if(G.timingVal<=0){G.timingVal=0;G.timingDir=1}$('timing-ind').style.left=G.timingVal+'%';timingAnim=requestAnimationFrame(animateTiming)}
+function stopTiming(){G.timingActive=false;cancelAnimationFrame(timingAnim);const mid=(G.timingZoneL+G.timingZoneR)/2,q=G.timingVal>=G.timingZoneL&&G.timingVal<=G.timingZoneR?'perfect':Math.abs(G.timingVal-mid)<16?'good':'poor';$('timing-label-right').textContent=q.toUpperCase();return q}
+function shotMatch(shot,ball){if(!ball)return 0;const l=ball.length,line=ball.line;let s=0;if(shot==='defend'&&['yorker','good length','full'].includes(l))s+=2;if(shot==='cover'&&['full','good length'].includes(l)&&['off side','wide outside off'].includes(line))s+=3;if(shot==='straight'&&['full','yorker','good length'].includes(l)&&['middle stump','leg side'].includes(line))s+=3;if(shot==='leg'&&['full','good length'].includes(l)&&['leg side','middle stump'].includes(line))s+=3;if(shot==='cut'&&['short','good length'].includes(l)&&['off side','wide outside off'].includes(line))s+=3;if(shot==='pull'&&['short','bouncer'].includes(l)&&['middle stump','leg side'].includes(line))s+=3;if(shot==='loft'&&['full','good length','slower ball'].includes(l))s+=2;if(shot==='pull'&&['yorker','full'].includes(l))s-=3;if(shot==='cut'&&['yorker','full'].includes(l))s-=2;if(shot==='cover'&&line==='leg side')s-=2;if(shot==='leg'&&line==='wide outside off')s-=2;return s}
+function getRun(shot,quality){const base={easy:.1,medium:.18,hard:.28}[G.difficulty],rating=shotMatch(shot,G.cur.currentBall)+(quality==='perfect'?2:quality==='good'?1:-2)+(['loft','pull','cut'].includes(shot)?1:0);let wc=base;if(rating>=5)wc*=.25;else if(rating>=3)wc*=.55;else if(rating<=-2)wc*=2.15;else if(rating<=0)wc*=1.4;if(Math.random()<wc)return'W';const r=Math.random();if(shot==='defend'){if(r<.72)return 0;if(r<.94)return 1;return 2}if(rating>=5){if(r<.08)return 0;if(r<.22)return 1;if(r<.34)return 2;if(r<.44)return 3;if(r<.7)return 4;return 6}if(rating>=3){if(r<.14)return 0;if(r<.4)return 1;if(r<.56)return 2;if(r<.64)return 3;if(r<.86)return 4;return 6}if(rating>=1){if(r<.25)return 0;if(r<.54)return 1;if(r<.7)return 2;if(r<.88)return 4;return 6}if(r<.55)return 0;if(r<.78)return 1;if(r<.92)return 2;return 4}
+function executeBall(quality,shot){if(G.gameState==='wicket'||G.gameState==='break')return;G.gameState='bowling';const e=Math.random();if(e<.035&&shot!=='defend'){deliverExtra('wd');return}if(e>.035&&e<.055){deliverExtra('nb');return}animateBall(getRun(shot,quality||'good'),shot,quality||'good')}
+function setPitchBallPosition(x,y){
+  const bp=$('ball-path');
+  bp.style.left=x+'%';
+  bp.style.top=y+'%';
+  bp.style.bottom='auto';
+}
+function animateBall(run,shot,quality){
+  const bp=$('ball-path');
+  const ball=G.cur.currentBall||{length:'good length',line:'middle stump'};
+  const bounce=pitchBouncePoint(ball.length,ball.line);
+
+  bp.style.display='block';
+  bp.style.transition='none';
+  setPitchBallPosition(50,8);
+
+  setTimeout(()=>{
+    bp.style.transition='left .22s linear, top .22s linear';
+    setPitchBallPosition(bounce.x,bounce.y);
+  },40);
+
+  setTimeout(()=>{
+    bp.style.transition='left .22s linear, top .22s linear';
+    const endX=shot==='cut'?68:shot==='leg'||shot==='pull'?34:50;
+    setPitchBallPosition(endX,88);
+  },280);
+
+  animateSnick(run==='W'?'edge':run>=4?'bat':'air');
+  setTimeout(()=>{
+    bp.style.display='none';
+    resolveDelivery(run,shot,quality);
+  },560);
+}
+function updateBatterRecord(idx,runs,balls,out=''){const name=TEAMS[G.battingTeam].batters[idx];if(!name)return;if(!G.cur.batScore[name])G.cur.batScore[name]={runs:0,balls:0,out:'batting'};G.cur.batScore[name].runs=runs;G.cur.batScore[name].balls=balls;if(out)G.cur.batScore[name].out=out}
+function updateBowlerRecord(runs=0,wicket=false,legal=true){const name=TEAMS[G.bowlingTeam].bowlers[G.cur.bowlerIdx%TEAMS[G.bowlingTeam].bowlers.length];if(!G.cur.bowlStats[name])G.cur.bowlStats[name]={balls:0,runs:0,wickets:0};G.cur.bowlStats[name].runs+=runs;if(legal)G.cur.bowlStats[name].balls++;if(wicket)G.cur.bowlStats[name].wickets++}
+function rotateStrike(){[G.cur.b1Idx,G.cur.b2Idx]=[G.cur.b2Idx,G.cur.b1Idx];[G.cur.b1Runs,G.cur.b2Runs]=[G.cur.b2Runs,G.cur.b1Runs];[G.cur.b1Balls,G.cur.b2Balls]=[G.cur.b2Balls,G.cur.b1Balls]}
+function resolveDelivery(run,shot,quality){
+  if(run==='W'){
+    showFieldMarker(shot,'CATCH / WICKET AREA');
+    if(['loft','pull'].includes(shot))showAirLabel(shot);
+    handleWicket();
+    return;
+  }
+  if(G.playerBatting&&run>0&&run<4){
+    G.cur.pendingRun={max:run,shot,quality};
+    $('run-controls').classList.add('show');
+    $('run1').classList.toggle('disabled',run<1);
+    $('run2').classList.toggle('disabled',run<2);
+    $('run3').classList.toggle('disabled',run<3);
+    showFieldMarker(shot,'BALL WENT HERE');
+    setCommentary(`Ball went to <span class="highlight">${shot.toUpperCase()}</span>. Safe option: RUN ${Math.max(1,run-1)}. Max possible: ${run}.`);
+    G.gameState='running';
+    return;
+  }
+  applyRuns(run,shot,quality);
+}
+function applyRuns(run,shot,quality){G.cur.runs+=run;G.cur.balls++;G.cur.b1Balls++;G.cur.b1Runs+=run;updateBowlerRecord(run,false,true);if(run===0)G.cur.dots++;if(run===4){G.cur.fours++;showBoundary(4)}if(run===6){G.cur.sixes++;showBoundary(6)}updateBatterRecord(G.cur.b1Idx,G.cur.b1Runs,G.cur.b1Balls);updateBatterRecord(G.cur.b2Idx,G.cur.b2Runs,G.cur.b2Balls);addWagonLine(run,shot);if(run%2===1)rotateStrike();if(G.cur.balls%6===0)rotateStrike();const key=run===0?'dot':run,arr=COMMENTS[key]||COMMENTS[1],ball=G.cur.currentBall||{length:'ball',line:'line'};setCommentary(`${arr[Math.floor(Math.random()*arr.length)]} <span class="highlight">${shot.toUpperCase()}</span> vs ${ball.length}/${ball.line} [${quality.toUpperCase()}]</span>`);addBallToHistory(run);checkBowlerChange();updateUI();drawField();resetBallControls();if(G.cur.balls>=G.overs*6||G.cur.wickets>=10){endInnings();return}if(G.innings===2&&G.cur.runs>=G.target){endMatch();return}G.gameState='idle'}
+function takeRun(n){
+  if(G.gameState!=='running'||!G.cur.pendingRun)return;
+  const p=G.cur.pendingRun;
+  const chosen=Math.min(n,p.max);
+  let risk=0;
+  if(n>p.max)risk=.35;
+  else if(n===p.max&&p.max===3)risk=.12;
+  else if(n===p.max&&p.max===2)risk=.06;
+  else risk=.01;
+  $('run-controls').classList.remove('show');
+  if(Math.random()<risk){
+    setCommentary('<span class="highlight">RUN OUT!</span> Direct hit!');
+    handleWicket();
+    return;
+  }
+  applyRuns(chosen,p.shot,p.quality);
+}
+function resetBallControls(){G.cur.currentBall=null;G.cur.selectedShot=null;G.cur.pendingRun=null;G.cur.bowlPick={length:null,line:null,target:null};setShotButtons(false);const bowlBtn=$('bowl-btn');if(bowlBtn)bowlBtn.classList.remove('disabled');$('run-controls').classList.remove('show');$('target-dot').style.display='none';$('field-label').style.display='none';$('air-label').style.display='none';hidePitchBounce();document.querySelectorAll('.bowl-length,.bowl-line,.bowl-target').forEach(b=>b.classList.remove('locked'));document.querySelectorAll('.bowl-line,.bowl-target').forEach(b=>b.classList.add('disabled'));document.querySelectorAll('.bowl-length').forEach(b=>b.classList.remove('disabled'));$('bowl-step-title').textContent='CHOOSE LENGTH';$('timing-label-right').textContent=G.playerBatting?'TAP BOWL':'CHOOSE BALL'}
+function deliverExtra(type){G.cur.runs++;updateBowlerRecord(1,false,false);setCommentary(COMMENTS[type][0]);addBallToHistory(type);updateUI();resetBallControls();G.gameState='idle';showToast(type==='wd'?'WIDE +1':'NO BALL +1')}
+function handleWicket(){G.cur.balls++;G.cur.b1Balls++;G.cur.wickets++;updateBowlerRecord(0,true,true);const batName=TEAMS[G.battingTeam].batters[G.cur.b1Idx],bowlName=TEAMS[G.bowlingTeam].bowlers[G.cur.bowlerIdx%TEAMS[G.bowlingTeam].bowlers.length],out=['b '+bowlName,'c mid-off b '+bowlName,'lbw b '+bowlName][Math.floor(Math.random()*3)];updateBatterRecord(G.cur.b1Idx,G.cur.b1Runs,G.cur.b1Balls,out);setCommentary(`${COMMENTS.W[Math.floor(Math.random()*COMMENTS.W.length)]} <span class="highlight">${batName} ${out}</span>`);addBallToHistory('W');$('wicket-detail').textContent=batName+' — '+out;$('wicket-overlay').classList.add('show');G.gameState='wicket';updateUI();if(G.cur.wickets>=10||G.cur.balls>=G.overs*6){setTimeout(()=>{$('wicket-overlay').classList.remove('show');endInnings()},900)}}
+function nextBatter(){if(G.gameState!=='wicket')return;$('wicket-overlay').classList.remove('show');if(G.cur.wickets>=10||G.cur.balls>=G.overs*6){endInnings();return}while((G.cur.nextIdx===G.cur.b1Idx||G.cur.nextIdx===G.cur.b2Idx)&&G.cur.nextIdx<11)G.cur.nextIdx++;if(G.cur.nextIdx>=11){endInnings();return}G.cur.b1Idx=G.cur.nextIdx++;G.cur.b1Runs=0;G.cur.b1Balls=0;checkBowlerChange();updateUI();drawField();resetBallControls();G.gameState='idle';setCommentary(G.playerBatting?'New batter in. Tap BOWL.':'New batter in. Choose your delivery.')}
+function checkBowlerChange(){G.cur.bowlerIdx=Math.floor(G.cur.balls/6)%TEAMS[G.bowlingTeam].bowlers.length}
+function addBallToHistory(val){const c=$('ball-history'),d=document.createElement('div');d.className='ball-circle b-'+(val==='W'?'W':val==='wd'?'wd':val==='nb'?'nb':val<=0?'dot':val<=3?val:val===4?'4':'6');d.textContent=val==='wd'?'Wd':val==='nb'?'Nb':val===0?'•':val;c.appendChild(d);if(G.cur.balls%6===0&&G.cur.balls>0)setTimeout(()=>c.innerHTML='',300)}
+function shotAngle(shot){return({cover:-45,straight:-90,leg:-135,cut:20,pull:160,loft:-90,defend:-90}[shot]??-90)*Math.PI/180}
+function addWagonLine(run,shot='straight'){
+  if(!wagonCanvas)return;
+  const cx=wagonCanvas.width/2,cy=wagonCanvas.height/2;
+  const ang=shotAngle(shot);
+  const dist=run>=6?wagonCanvas.width/2-24:run===4?wagonCanvas.width/2-36:run===0?70:wagonCanvas.width/3-20;
+  const x=cx+Math.cos(ang)*dist,y=cy+Math.sin(ang)*dist;
+  G.cur.wagonLines.push({x,y,color:run===6?'#f9c840':run===4?'#3498db':run>=2?'#2ecc71':'#95a5a6'});
+  showFieldMarker(shot,run>=4?'SHOT TO BOUNDARY':'BALL WENT HERE');
+  if(['loft','pull'].includes(shot)||run===6)showAirLabel(shot);
+  if(showWagon)drawWagonWheel();
+}
+function showBoundary(runs){$('boundary-num').textContent=runs;$('boundary-num').style.color=runs===6?'#f9c840':'#3498db';$('boundary-text').textContent=runs===6?'MAXIMUM!':'BOUNDARY!';$('boundary-text').style.color=$('boundary-num').style.color;$('boundary-overlay').classList.add('show');setTimeout(()=>$('boundary-overlay').classList.remove('show'),900)}
+function ballsToOvers(b){return Math.floor(b/6)+'.'+b%6}
+function updateUI(){if(!G.cur)return;$('sb-runs').textContent=G.cur.runs;$('sb-wkts').textContent=G.cur.wickets;$('sb-overs').textContent=ballsToOvers(G.cur.balls);$('sb-crr').textContent='CRR: '+(G.cur.balls?(G.cur.runs/(G.cur.balls/6)).toFixed(2):'0.00');$('sb-innings').innerHTML=(G.innings===1?'1ST INNINGS':'2ND INNINGS')+' '+(G.cur.balls<G.overs*6*.2?'<span class="pp-badge">POWERPLAY</span>':'');if(G.innings===2){const ballsLeft=G.overs*6-G.cur.balls,runsLeft=Math.max(0,G.target-G.cur.runs);$('sb-target-label').style.display='block';$('sb-target-label').textContent='Need '+runsLeft+' in '+ballsLeft+' balls';$('sb-rrr').textContent=ballsLeft?'RRR: '+(runsLeft/(ballsLeft/6)).toFixed(2):''}else{$('sb-target-label').style.display='none';$('sb-rrr').textContent=''}$('sb-match-label').textContent=TEAMS[G.battingTeam].flag+' '+G.battingTeam+' vs '+TEAMS[G.bowlingTeam].flag+' '+G.bowlingTeam;updateBatterNames();updateBowlerUI();$('stat-fours').textContent=G.cur.fours;$('stat-sixes').textContent=G.cur.sixes;$('stat-dots').textContent=G.cur.dots;$('stat-sr').textContent=G.cur.b1Balls?((G.cur.b1Runs/G.cur.b1Balls)*100).toFixed(1):'0.0';$('stat-pp').textContent=ballsToOvers(G.cur.balls)}
+function updateBatterNames(){const bat=TEAMS[G.battingTeam].batters;$('b1-name').textContent=bat[G.cur.b1Idx]||'Batter';$('b1-score').textContent=G.cur.b1Runs;$('b1-balls').textContent='('+G.cur.b1Balls+')';$('b2-name').textContent=bat[G.cur.b2Idx]||'Batter 2';$('b2-score').textContent=G.cur.b2Runs;$('b2-balls').textContent='('+G.cur.b2Balls+')'}
+function updateBowlerUI(){const name=TEAMS[G.bowlingTeam].bowlers[G.cur.bowlerIdx%TEAMS[G.bowlingTeam].bowlers.length],s=G.cur.bowlStats[name]||{balls:0,runs:0,wickets:0};$('bowler-name').textContent=name;$('bowler-stats').textContent=s.wickets+'-'+s.runs+' ('+ballsToOvers(s.balls)+')'}
+function setCommentary(html){$('commentary').innerHTML=html}
+function saveCurrentInnings(){const d={runs:G.cur.runs,wickets:G.cur.wickets,balls:G.cur.balls,fours:G.cur.fours,sixes:G.cur.sixes,dots:G.cur.dots,batScore:{...G.cur.batScore},bowlStats:{...G.cur.bowlStats}};if(G.innings===1)G.inn1=d;else G.inn2=d}
+function endInnings(){G.gameState='break';saveCurrentInnings();if(G.innings===1){G.target=G.inn1.runs+1;$('ib-score').textContent=G.inn1.runs+'/'+G.inn1.wickets;$('ib-detail').textContent=G.battingTeam+' • '+ballsToOvers(G.inn1.balls)+' overs';$('ib-target').textContent='Target: '+G.target;$('ib-info').textContent=(G.playerBatsFirst?G.oppTeam:G.playerTeam)+' need '+G.target+' to win in '+G.overs+' overs.';showScreen('innings-break')}else endMatch()}
+function startSecondInnings(){G.innings=2;const oldBat=G.battingTeam,oldBowl=G.bowlingTeam;G.playerBatting=!G.playerBatsFirst;startInnings(oldBowl,oldBat)}
+function aiChooseShot(ball){
+  const predicted=predictAIShot(ball.length,ball.line);
+  const backup={cover:['cover','straight'],straight:['straight','defend','leg'],cut:['cut','cover'],pull:['pull','loft'],loft:['loft','straight'],defend:['defend','straight']}[predicted]||['straight'];
+  return Math.random()<0.68?predicted:backup[Math.floor(Math.random()*backup.length)];
+}
+function predictAIShot(length,line='middle stump'){
+  if(length==='yorker')return line==='wide outside off'?'defend':'straight';
+  if(length==='full')return line==='off side'||line==='wide outside off'?'cover':'straight';
+  if(length==='good length')return line==='off side'?'cut':'straight';
+  if(length==='short')return line==='leg side'||line==='middle stump'?'pull':'cut';
+  if(length==='bouncer')return 'pull';
+  if(length==='slower ball')return 'loft';
+  return 'straight';
+}
+function selectBowlLength(length,e){
+  if(G.playerBatting||G.gameState==='wicket'||G.gameState==='break')return;
+  G.cur.bowlPick.length=length;
+  showPitchBounce(length,G.cur.bowlPick.line||'middle stump','YOUR BOUNCE');
+  document.querySelectorAll('.bowl-length').forEach(b=>b.classList.add('disabled'));
+  document.querySelectorAll('.bowl-line').forEach(b=>b.classList.remove('disabled'));
+  if(e&&e.currentTarget)e.currentTarget.classList.add('locked');
+  $('bowl-step-title').textContent='CHOOSE LINE';
+  const likely=predictAIShot(length);
+  setCommentary(`Length: <span class="highlight">${length.toUpperCase()}</span>. AI may look for <span class="highlight">${likely.toUpperCase()}</span>. Choose line to change that.`);
+}
+function selectBowlLine(line,e){
+  if(!G.cur.bowlPick.length)return;
+  G.cur.bowlPick.line=line;
+  showPitchBounce(G.cur.bowlPick.length,line,'YOUR BOUNCE');
+  document.querySelectorAll('.bowl-line').forEach(b=>b.classList.add('disabled'));
+  document.querySelectorAll('.bowl-target').forEach(b=>b.classList.remove('disabled'));
+  if(e&&e.currentTarget)e.currentTarget.classList.add('locked');
+  $('bowl-step-title').textContent='CHOOSE TARGET';
+  const likely=predictAIShot(G.cur.bowlPick.length,line);
+  setCommentary(`Line: <span class="highlight">${line.toUpperCase()}</span>. AI likely shot: <span class="highlight">${likely.toUpperCase()}</span>. Now aim your target.`);
+}
+function targetPoint(target){
+  const W=fieldCanvas?fieldCanvas.width:600,H=fieldCanvas?fieldCanvas.height:400;
+  return {
+    cover:{x:W*.68,y:H*.32},
+    straight:{x:W*.5,y:H*.18},
+    leg:{x:W*.32,y:H*.35},
+    deep:{x:W*.5,y:H*.08},
+    cut:{x:W*.78,y:H*.5},
+    pull:{x:W*.23,y:H*.55},
+    defend:{x:W*.5,y:H*.56}
+  }[target]||{x:W*.5,y:H*.18};
+}
+function showFieldMarker(target,label='TARGET'){
+  const p=targetPoint(target),d=$('target-dot'),l=$('field-label');
+  d.style.left=p.x-10+'px';
+  d.style.top=p.y-10+'px';
+  d.style.display='block';
+  l.textContent=label;
+  l.style.left=p.x+14+'px';
+  l.style.top=p.y-12+'px';
+  l.style.display='block';
+}
+function showTargetDot(target){showFieldMarker(target,'BOWL TARGET')}
+function showAirLabel(target){
+  const p=targetPoint(target),a=$('air-label');
+  a.style.left=p.x-42+'px';
+  a.style.top=Math.max(12,p.y-58)+'px';
+  a.style.display='block';
+  setTimeout(()=>{a.style.display='none'},1300);
+}
+function selectBowlTarget(target,e){if(!G.cur.bowlPick.length||!G.cur.bowlPick.line)return;G.cur.bowlPick.target=target;if(e&&e.currentTarget)e.currentTarget.classList.add('locked');showTargetDot(target);playerBowl(G.cur.bowlPick.length,G.cur.bowlPick.line,target)}
+function playerBowl(length,line,target='straight'){if(G.playerBatting||G.gameState==='wicket'||G.gameState==='break'||G.gameState==='bowling')return;G.cur.currentBall={length,line,target};showPitchBounce(length,line,'LOCKED BOUNCE');G.gameState='bowling';document.querySelectorAll('.bowl-option').forEach(b=>b.classList.add('disabled'));setCommentary(`You bowl <span class="highlight">${length.toUpperCase()}</span> on <span class="highlight">${line.toUpperCase()}</span>, aimed <span class="highlight">${target.toUpperCase()}</span>.`);setTimeout(()=>{const shot=aiChooseShot(G.cur.currentBall),quality=['poor','good','perfect'][Math.floor(Math.random()*3)],run=getRun(shot,quality);setCommentary(`AI plays <span class="highlight">${shot.toUpperCase()}</span>${run===6||shot==='loft'?' — IN THE AIR!':''}.`);if(run===6||shot==='loft')showAirLabel(shot);showFieldMarker(shot,'AI SHOT AREA');animateBall(run,shot,quality)},650)}
+function endMatch(){saveCurrentInnings();const bat1=G.playerBatsFirst?G.playerTeam:G.oppTeam,bat2=G.playerBatsFirst?G.oppTeam:G.playerTeam;let winner,margin,playerWon;if(G.inn2.runs>=G.target){winner=bat2;const wk=10-G.inn2.wickets;margin='by '+wk+' wicket'+(wk!==1?'s':'');playerWon=winner===G.playerTeam}else{winner=bat1;const diff=G.inn1.runs-G.inn2.runs;margin='by '+diff+' run'+(diff!==1?'s':'');playerWon=winner===G.playerTeam}$('result-trophy').textContent=playerWon?'🏆':'😔';$('result-title').textContent=playerWon?'YOU WIN!':'YOU LOST!';$('result-winner').textContent=TEAMS[winner].flag+' '+winner+' won';$('result-margin').textContent=margin;$('result-scores').innerHTML=`<div class="result-score-row"><span>${TEAMS[bat1].flag} ${bat1}</span><span class="result-val">${G.inn1.runs}/${G.inn1.wickets}</span></div><div class="result-score-row"><span>${TEAMS[bat2].flag} ${bat2}</span><span class="result-val">${G.inn2.runs}/${G.inn2.wickets}</span></div>`;setTimeout(()=>showScreen('result'),800)}
+function toggleScorecard(){const p=$('scorecard-panel');p.classList.toggle('show');if(p.classList.contains('show'))buildScorecard()}
+function buildScorecard(){const bat=TEAMS[G.battingTeam].batters;let html='<div class="sc-section">BATTING — '+G.battingTeam+'</div><table class="sc-table"><tr><th>Batter</th><th>Out</th><th>R</th><th>B</th><th>SR</th></tr>';bat.forEach((name,i)=>{if(i>G.cur.wickets+1)return;let r=0,b=0,out='yet to bat';if(i===G.cur.b1Idx){r=G.cur.b1Runs;b=G.cur.b1Balls;out='batting'}else if(i===G.cur.b2Idx){r=G.cur.b2Runs;b=G.cur.b2Balls;out='batting'}else if(G.cur.batScore[name]){r=G.cur.batScore[name].runs;b=G.cur.batScore[name].balls;out='<span class="out">'+G.cur.batScore[name].out+'</span>'}html+=`<tr><td>${name}</td><td>${out}</td><td>${r}</td><td>${b}</td><td>${b?((r/b)*100).toFixed(0):0}</td></tr>`});html+='</table><div class="sc-section">BOWLING — '+G.bowlingTeam+'</div><table class="sc-table"><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr>';TEAMS[G.bowlingTeam].bowlers.forEach(name=>{const s=G.cur.bowlStats[name]||{balls:0,runs:0,wickets:0};html+=`<tr><td>${name}</td><td>${ballsToOvers(s.balls)}</td><td>${s.runs}</td><td>${s.wickets}</td><td>${s.balls?(s.runs/(s.balls/6)).toFixed(1):'-'}</td></tr>`});$('sc-content').innerHTML=html+'</table>'}
+function runTests(){console.assert(typeof selectOpp==='function','selectOpp exists');console.assert(typeof selectTeam==='function','selectTeam exists');console.assert(typeof getRun==='function','getRun exists');console.assert(ballsToOvers(7)==='1.1','overs formatter works');console.assert(TEAMS.India.batters.length===11,'India has 11 batters');console.log('WCC tests passed')}
+document.addEventListener('keydown',e=>{if(e.code==='Space'){if(G.gameState==='idle'&&G.playerBatting)showBowlerBall();else if(G.gameState==='timing')executeBall(stopTiming(),G.cur.selectedShot||'straight')}if(e.code==='KeyD')chooseShot('straight');if(e.code==='KeyB')chooseShot('loft');if(e.code==='KeyS')chooseShot('defend')});
+window.addEventListener('load',()=>{
+  initStars();
+  showScreen('home');
+  runTests();
+});
+window.addEventListener('resize',()=>{if(fieldCanvas){initCanvases();drawField()}});
+</script>
+<script>
+window.showSetup = function(){
+  G.gameState='menu';
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('setup').classList.add('active');
+  document.getElementById('setup').scrollTop = 0;
+};
+
+window.showScreen = function(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+};
+</script>
+</body>
+</html>
